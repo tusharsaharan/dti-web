@@ -1,0 +1,12 @@
+{
+  "name": "Attune",
+  "short_name": "Attune",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6ef",
+  "theme_color": "#f5f6ef",
+  "icons": [
+    { "src": "./assets/icon.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" }
+  ]
+}

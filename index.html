@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f6ef">
+    <meta name="description" content="Attune adapts notifications, typing, focus, screen time and audio to your context.">
+    <meta name="referrer" content="no-referrer">
+    <title>Attune</title>
+    <link rel="icon" type="image/png" href="./assets/icon.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <a class="skip" href="#content">Go to content</a>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#home" aria-label="Attune home">
+          <span class="brand-mark" data-icon="attune"></span><span>Attune</span>
+        </a>
+        <nav id="primary-nav" aria-label="Main navigation"></nav>
+        <nav id="feature-nav" aria-label="Features"></nav>
+        <div class="sidebar-bottom">
+          <a class="nav-link" href="#settings"><span data-icon="settings"></span> Settings</a>
+          <a class="nav-link" href="#profile"><span data-icon="profile"></span> Profile</a>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="toolbar">
+          <a class="mobile-brand" href="#home" aria-label="Attune home">
+            <span class="brand-mark" data-icon="attune"></span> Attune
+          </a>
+          <div class="breadcrumb"><a href="#home">Attune</a><span data-icon="chevron"></span><span id="crumb">Overview</span></div>
+          <a class="icon-button profile-button" href="#profile" aria-label="Profile"><span data-icon="profile"></span></a>
+        </header>
+        <main id="content" tabindex="-1"></main>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Main navigation"></nav>
+    </div>
+    <dialog id="volume-countdown" aria-labelledby="volume-countdown-title">
+      <div class="dialog-layout">
+        <button class="icon-button dialog-close" id="volume-cancel-icon" aria-label="Cancel volume change"><span data-icon="close"></span></button>
+        <span class="tile-icon" data-icon="volume"></span>
+        <h2 id="volume-countdown-title">Adjusting alert volume</h2>
+        <strong id="volume-seconds" class="hero-number">4</strong>
+        <p id="volume-change-text"></p>
+        <button id="volume-cancel" class="button secondary" type="button">Cancel change</button>
+      </div>
+    </dialog>
+    <dialog id="clear-dialog" aria-labelledby="clear-title">
+      <form method="dialog" class="confirm-content">
+        <h2 id="clear-title">Clear browser data?</h2>
+        <p>This removes your Attune history, learned words, messages and settings on this browser.</p>
+        <div class="actions"><button class="button secondary" value="cancel" autofocus>Cancel</button><button class="button danger" value="clear">Clear data</button></div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
