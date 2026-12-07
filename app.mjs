@@ -909,6 +909,6 @@ render();
 setInterval(tick, 350);
 if ('serviceWorker' in navigator && globalThis.isSecureContext) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('./sw.js').catch(() => {});
+    void navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   });
 }
