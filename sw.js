@@ -1,4 +1,4 @@
-const version = 'attune-web-2026-12-08-v1';
+const version = 'attune-web-2026-12-08-v2';
 const base = new URL(self.registration.scope);
 const essential = [
   './', './index.html', './style.css', './app.mjs', './controls.mjs', './language.mjs',
