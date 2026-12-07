@@ -3,14 +3,14 @@ import { startGaze, startMotion, startAmbient } from './sensors.mjs';
 import { createVolumeGate, focusWindow, importCalendar } from './controls.mjs';
 
 const paths = {
-  attune: '<path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/><circle cx="12" cy="12" r="4"/>',
+  attune: '<path d="M12 2c.7 6.7 3 9 9.8 10-6.7.5-9 3.2-10 9.8C11 15 8.8 12.8 2 12 8.7 11 11.1 8.6 12 2Z" fill="currentColor" stroke="none"/><path d="m19 3 .2 4m-2.2-1.8 4-.3M4 19l2-2"/>',
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-8h6v8"/>',
   activity: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 16v-3m5 3V8m5 8v-6"/>',
-  notify: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>',
-  keyboard: '<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/>',
-  focus: '<path d="M20.9 13.4A9 9 0 0 1 10.6 3a9 9 0 1 0 10.3 10.4Z"/><path d="M18 3v4m-2-2h4"/>',
-  attention: '<path d="M2 12s3.7-6 10-6 10 6 10 6-3.7 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/>',
-  volume: '<path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  notify: '<path d="M4 16q3.8-2.2 3.4-7.5C7 2.7 16.5 2.3 17 8q-.1 4.8 3 7.7-7 2-16 .3zm5.8 4q2.1 2.1 4.2-.3M3.2 6.5l1.5-2.1m14.7 0L21 6"/>',
+  keyboard: '<path d="M2.1 8Q2 5.2 5 5.4l14-.4q2.8-.1 2.8 3l-.2 8.2q0 2.4-2.6 2.5l-14.8.2Q2 19 2.2 16z"/><path d="M6 9.5h.3m3.5-.2h.3m3.6 0h.3m3.7-.3h.3M6 13h.3m3.5-.1h.3m3.6.1h.3m3.7-.3h.3m-10 3.1 8-.2"/>',
+  focus: '<path d="M20.9 14Q9.2 16.8 10.7 3 2.8 4.7 3.3 13q.3 6.5 7.9 7.7 6.8.8 9.7-6.7Z"/><path d="m17.8 3 .2 5m-2.5-2.2 5-.4"/>',
+  attention: '<path d="M2 12.5Q12.6.8 22 11.5q-9.8 12.4-20 1z"/><path d="M14.5 11.8q.1 2.7-2.5 2.6-2.4 0-2.5-2.4 0-2.8 2.6-2.6 2.4 0 2.4 2.4z"/>',
+  volume: '<path d="m3 9.3 4.2-.3 4.6-4.4.5 14.8-5.4-4.3-3.6.2zm13.2-1q3.6 3.8.1 7.3m3-10.8q5.3 7 .1 14"/>',
   settings: '<circle cx="12" cy="12" r="3"/><path d="m9 3-1 3-3 1-2 4 2 2v3l4 3 3-1 3 1 4-3v-3l2-2-2-4-3-1-1-3z"/>',
   profile: '<circle cx="12" cy="8" r="3.4"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
@@ -54,7 +54,7 @@ const metric = (label, value, id = '') =>
 const note = (message) => `<div class="capability">${message}</div>`;
 const emptyDay = () => ({ day: todayKey(), visible: 0, looking: 0, away: 0, unknown: 0 });
 const defaults = () => ({
-  theme: 'system', name: '', learning: true, learned: [], prioritySound: false, scheduledFocus: true, manualUntil: 0,
+  name: '', learning: true, learned: [], prioritySound: false, scheduledFocus: true, manualUntil: 0,
   calendar: [], skipped: [], inboxCount: 0, log: [], days: {},
   volumeSettings: { min: 20, max: 100, volume: 20, adapt: true },
 });
@@ -95,7 +95,6 @@ let lastSaved = lastTick;
 let lastFocusWindow = null;
 let storageFailed = false;
 const volumeGate = createVolumeGate();
-const darkMode = matchMedia('(prefers-color-scheme: dark)');
 
 function save() {
   state.days[day.day] = day;
@@ -136,12 +135,6 @@ $('feature-nav').innerHTML = '<div class="nav-caption">Features</div>' +
 $('mobile-nav').innerHTML = nav('home', 'Home') + nav('activity', 'Activity') +
   nav('settings', 'Settings') + nav('profile', 'Profile');
 
-function theme() {
-  document.documentElement.dataset.theme = state.theme === 'system' ? (darkMode.matches ? 'dark' : 'light') : state.theme;
-}
-darkMode.addEventListener('change', theme);
-theme();
-
 function pageHeading(title, description, id = '') {
   return `<div class="page-heading">
     <div><a class="back-link" href="#home">${icon('chevron')}Overview</a><h1>${title}</h1>
@@ -156,19 +149,51 @@ function activeFocus(now = Date.now()) {
   return focusWindow(state.calendar, now, state.skipped);
 }
 
+function phoneDrawing() {
+  return `<svg class="phone-drawing" viewBox="0 0 416 310" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="paper-edge" x="-12%" y="-12%" width="124%" height="124%">
+        <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="6" result="grain"/>
+        <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+    <g class="drawing-ground" fill="none"><path d="M82 269c68-13 179-13 251 0M114 280c61-8 136-8 197-3"/></g>
+    <g filter="url(#paper-edge)" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+      <g class="drawing-phone">
+        <path class="drawing-shadow" d="M164 54q11-12 27-9l90 14q22 4 22 24l-17 151q-3 25-26 23l-100-16q-19-3-17-25z"/>
+        <path class="drawing-case" d="M157 48q9-12 24-9l99 14q19 3 17 24l-21 153q-3 21-24 19l-97-15q-20-4-17-24z"/>
+        <path class="drawing-screen" d="m173 52 101 15q12 2 10 13l-20 146q-1 12-13 10l-94-15q-9-1-7-12l18-146q1-9 5-11z"/>
+        <path d="m211 61 28 4m-41 153 25 4" fill="none"/>
+        <path d="M185 132q6 9 14 3m32 4q6 10 14 3m-40 14q7 10 17 2" fill="none"/>
+        <path class="drawing-cheeks" d="m182 145 9 1m47 7 8 1"/>
+      </g>
+      <g class="drawing-note">
+        <path class="drawing-note-fill" d="M70 111q-3-9 8-11l86-12q10-1 12 9l8 48q2 10-9 12l-30 4-17 17 1-15-42 6q-10 1-11-8z"/>
+        <path d="M94 145q6-5 5-13c-1-12 17-15 20-4q1 8 8 11zm11 4q4 5 8-1m22-25 25-4m-24 13 17-2" fill="none"/>
+      </g>
+      <g class="drawing-moon">
+        <path class="drawing-moon-fill" d="M313 101q-16 21 11 36 15 6 27-7-10 27-35 23-24-4-26-25-1-17 23-27z"/>
+        <path d="M343 97l1 15m-8-8 15-1" fill="none"/>
+      </g>
+      <path class="drawing-marks" d="m57 84-11-10m20 2-4-14m275 111 20-5m-15 18 16 3M105 212l-13 6m9 6-10 11" fill="none"/>
+    </g>
+  </svg>`;
+}
+
 function home() {
   return `<section class="hero">
-    <div class="hero-copy"><h1>Same phone.<br>Just smarter.</h1>
+    <div class="hero-copy"><h1>Same phone.<br><em>Just smarter.</em></h1>
       <p>Manage interruptions, type in Hinglish and understand how you use your screen.</p>
       <div class="actions"><a class="button" href="#focus">${icon('focus')} Smart Focus</a><a class="button secondary" href="#activity">View activity</a></div>
     </div>
-    <div class="hero-summary"><h2>Today on Attune</h2>
+    ${phoneDrawing()}
+  </section>
+  <section class="hero-summary" aria-labelledby="today-heading"><h2 id="today-heading">Today on Attune</h2>
       <div class="summary-row"><span>Priority inbox</span><strong>${messages.filter((m) => m.verdict === 'priority' && !m.read).length} unread</strong></div>
       <div class="summary-row"><span>Focus</span><strong id="home-focus">${activeFocus() ? 'Active' : 'Off'}</strong></div>
       <div class="summary-row"><span>Time on Attune</span><strong id="home-time">${formatDuration(day.visible)}</strong></div>
-    </div>
   </section>
-  <div class="section-heading"><h2>Features</h2></div>
+  <div class="section-heading"><h2>Your toolkit</h2></div>
   <div class="feature-grid">${Object.entries(features).map(([id, f]) =>
     `<a class="tile" href="#${id}" data-feature="${id}"><div class="tile-top"><span class="tile-icon">${icon(id)}</span>${icon('chevron')}</div>
      <h3>${f.name}</h3><p>${f.description}</p></a>`).join('')}</div>`;
@@ -583,11 +608,8 @@ function activity() {
 }
 
 function settings() {
-  return `${pageHeading('Settings', 'Manage appearance, privacy, and browser capabilities.')}
+  return `${pageHeading('Settings', 'Manage privacy and browser capabilities.')}
     <div class="page-grid"><div class="stack">
-      <section class="card form-stack"><h2>Appearance</h2><label>Theme<select id="theme-select">
-        ${['system', 'light', 'dark'].map((name) => `<option value="${name}" ${state.theme === name ? 'selected' : ''}>${name[0].toUpperCase() + name.slice(1)}</option>`).join('')}
-      </select></label></section>
       <section class="card stack"><h2>Privacy</h2>
         ${help('Camera and microphone are requested only when you start them. Media is processed locally and never stored. Timings, preferences, schedules and optional keyboard learning stay in this browser.')}
         <div class="actions">${button('Clear local data', 'clear-data', 'danger')}</div>
@@ -815,7 +837,6 @@ output.addEventListener('input', (event) => {
 output.addEventListener('change', async (event) => {
   const element = event.target;
   switch (element.id) {
-    case 'theme-select': state.theme = element.value; theme(); break;
     case 'learning-enabled':
       state.learning = element.checked;
       lastSuggestionPrefix = undefined;
@@ -872,7 +893,6 @@ $('clear-dialog').addEventListener('close', () => {
   state = defaults();
   day = emptyDay();
   try { localStorage.removeItem(storageKey); } catch { /* Storage is optional. */ }
-  theme();
   render();
   toast('Attune browser data cleared.');
 });
