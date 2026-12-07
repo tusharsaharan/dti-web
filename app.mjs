@@ -180,23 +180,60 @@ function phoneDrawing() {
   </svg>`;
 }
 
+const chapters = [
+  { id: 'notify', time: '8:15 AM', scene: 'Before class', title: 'What changed?', copy: 'A room change lands in the middle of a busy group chat. Paste the update into Priority Inbox to see where it ranks.', caption: 'Class moved to B-204', detail: 'A change worth noticing', action: 'Open Priority Inbox' },
+  { id: 'keyboard', time: '10:40 AM', scene: 'Between lectures', title: 'Type like you talk.', copy: 'Reply in the Roman Hinglish you already use. Try a phrase and watch suggestions update as you type.', caption: 'bhai kal class hai?', detail: 'Roman Hinglish', action: 'Try the keyboard' },
+  { id: 'focus', time: '2:00 PM', scene: 'At the library', title: 'Make room to focus.', copy: 'Start a timer or import your schedule. Attune quiets its own alerts while your session is active.', caption: 'Study session', detail: 'Focus timer', action: 'Start a focus session' },
+  { id: 'attention', time: '5:20 PM', scene: 'After studying', title: 'Where did the time go?', copy: 'See how long Attune was visible and review optional camera or motion estimates alongside it.', caption: 'A moment to check in', detail: 'Visible time and attention', action: 'Open True Screen Time' },
+  { id: 'volume', time: '7:45 PM', scene: 'On the way home', title: 'Let the room set the tone.', copy: 'Try Ambient Volume to see how the sound around you can change Attune’s alert level within the limits you set.', caption: 'Crowded café', detail: 'Ambient sound', action: 'Try Ambient Volume' },
+];
+
 function home() {
-  return `<section class="hero">
-    <div class="hero-copy"><h1>Same phone.<br><em>Just smarter.</em></h1>
-      <p>Manage interruptions, type in Hinglish and understand how you use your screen.</p>
-      <div class="actions"><a class="button" href="#focus">${icon('focus')} Smart Focus</a><a class="button secondary" href="#activity">View activity</a></div>
+  return `<div class="story-progress" aria-hidden="true"></div>
+  <section class="story-opening" aria-labelledby="story-title">
+    <div class="story-intro">
+      <p class="story-kicker">Attune / The everyday edition</p>
+      <h1 id="story-title">Same phone.<br><em>Just smarter.</em></h1>
+      <p>A day with Attune, from the first class update to the last trip home.</p>
+      <div class="actions"><a class="button" href="#story-notify">Start the story <span aria-hidden="true">↓</span></a><a class="button secondary" href="#story-tools">Jump to tools</a></div>
     </div>
-    ${phoneDrawing()}
+    <div class="story-cover" aria-hidden="true"><div class="story-cover-object">
+      <span class="cover-orbit"></span><span class="cover-spark">${icon('attune')}</span>
+      ${phoneDrawing()}
+    </div></div>
+    <a class="story-scroll" href="#story-notify">Scroll to begin <span aria-hidden="true">↓</span></a>
   </section>
+  <div class="story-book">
+    <nav class="story-index" aria-label="Story chapters"><ol>
+      ${chapters.map(({ id, scene }, index) => `<li><a href="#story-${id}"><span aria-hidden="true">0${index + 1}</span> ${scene}</a></li>`).join('')}
+    </ol></nav>
+    <div class="story-chapters">
+    ${chapters.map(({ id, time, scene, title, copy, caption, detail, action }, index) => `
+      <section class="story-chapter" id="story-${id}" data-feature="${id}" aria-labelledby="chapter-${id}" tabindex="-1">
+        <div class="story-copy">
+          <p class="story-kicker">${time} <span aria-hidden="true">/</span> ${scene}</p>
+          <h2 id="chapter-${id}">${title}</h2>
+          <p>${copy}</p><a class="button secondary" href="#${id}">${action} ${icon('chevron')}</a>
+        </div>
+        <div class="story-scene" aria-hidden="true"><div class="story-object">
+          <div class="story-object-back"></div>
+          <div class="story-object-face"><span class="story-object-icon">${icon(id)}</span><span class="story-folio">0${index + 1}</span></div>
+          <div class="story-note"><small>${detail}</small><strong>${caption}</strong></div>
+        </div></div>
+      </section>`).join('')}
+    </div>
+  </div>
+  <section class="story-tools" id="story-tools" aria-labelledby="tools-title" tabindex="-1">
+    <div class="section-heading"><h2 id="tools-title">Your toolkit</h2><a href="#activity">View activity ${icon('chevron')}</a></div>
   <section class="hero-summary" aria-labelledby="today-heading"><h2 id="today-heading">Today on Attune</h2>
       <div class="summary-row"><span>Priority inbox</span><strong>${messages.filter((m) => m.verdict === 'priority' && !m.read).length} unread</strong></div>
       <div class="summary-row"><span>Focus</span><strong id="home-focus">${activeFocus() ? 'Active' : 'Off'}</strong></div>
       <div class="summary-row"><span>Time on Attune</span><strong id="home-time">${formatDuration(day.visible)}</strong></div>
   </section>
-  <div class="section-heading"><h2>Your toolkit</h2></div>
   <div class="feature-grid">${Object.entries(features).map(([id, f]) =>
     `<a class="tile" href="#${id}" data-feature="${id}"><div class="tile-top"><span class="tile-icon">${icon(id)}</span>${icon('chevron')}</div>
-     <h3>${f.name}</h3><p>${f.description}</p></a>`).join('')}</div>`;
+     <h3>${f.name}</h3><p>${f.description}</p></a>`).join('')}</div>
+  </section>`;
 }
 
 function inbox() {
@@ -635,6 +672,13 @@ function profile() {
 const views = { home, activity, settings, profile, notify: inbox, keyboard, focus, attention, volume };
 function render({ scroll = false } = {}) {
   const requested = location.hash.slice(1).split('?')[0];
+  const storyTarget = requested.startsWith('story-') ? requested : '';
+  if (storyTarget && output.dataset.feature === 'home') {
+    const target = $(storyTarget);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    return;
+  }
   const next = Object.hasOwn(views, requested) ? requested : 'home';
   if (next !== route && route === 'attention') stopAttention();
   if (next !== route && route === 'volume') {
@@ -661,7 +705,11 @@ function render({ scroll = false } = {}) {
   tickAttention();
   tickVolume();
   decorate();
-  if (scroll) {
+  if (storyTarget) {
+    const target = $(storyTarget);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView();
+  } else if (scroll) {
     window.scrollTo(0, 0);
     output.focus({ preventScroll: true });
   }

@@ -9,10 +9,19 @@
     <title>Attune</title>
     <link rel="icon" type="image/png" href="./assets/icon.png">
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="stylesheet" href="./style.css?v=paper">
+    <link rel="stylesheet" href="./style.css?v=pink-story">
   </head>
   <body>
     <a class="skip" href="#content">Go to content</a>
+    <div id="opening-loader" class="opening-loader" hidden>
+      <div class="loader-panel">
+        <div class="loader-track" aria-hidden="true">
+          <span class="loader-sugar"></span><span class="loader-creature"><i></i></span>
+        </div>
+        <p>Opening Attune</p>
+        <button id="skip-intro" class="button secondary small" type="button">Skip intro</button>
+      </div>
+    </div>
     <div class="app-shell">
       <aside class="sidebar">
         <a class="brand" href="#home" aria-label="Attune home">
@@ -31,6 +40,7 @@
             <span class="brand-mark" data-icon="attune"></span> Attune
           </a>
           <div class="breadcrumb"><a href="#home">Attune</a><span data-icon="chevron"></span><span id="crumb">Overview</span></div>
+          <nav class="story-top-nav" aria-label="Overview navigation"><a href="#story-notify">Story</a><a href="#story-tools">Tools</a><a href="#activity">Activity</a></nav>
           <a class="icon-button profile-button" href="#profile" aria-label="Profile"><span data-icon="profile"></span></a>
         </header>
         <main id="content" tabindex="-1"></main>
@@ -55,6 +65,24 @@
       </form>
     </dialog>
     <div id="toast" class="toast" role="status" hidden></div>
-    <script type="module" src="./app.mjs?v=paper"></script>
+    <script>
+      (() => {
+        if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try {
+          if (sessionStorage.getItem('attune-intro-seen')) return;
+          sessionStorage.setItem('attune-intro-seen', '1');
+        } catch {}
+        const intro = document.getElementById('opening-loader');
+        const skip = document.getElementById('skip-intro');
+        function dismiss() {
+          if (document.activeElement === skip) document.getElementById('content').focus();
+          intro.hidden = true;
+        }
+        intro.hidden = false;
+        const timeout = setTimeout(dismiss, 1450);
+        skip.addEventListener('click', () => { clearTimeout(timeout); dismiss(); });
+      })();
+    </script>
+    <script type="module" src="./app.mjs?v=pink-story"></script>
   </body>
 </html>

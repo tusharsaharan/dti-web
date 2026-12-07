@@ -1,10 +1,10 @@
-const version = 'attune-web-2026-12-08-v4';
+const version = 'attune-web-2026-12-08-v5';
 const base = new URL(self.registration.scope);
 const vendor = new URL('vendor/', base).href;
 const keyboardModel = new URL('assets/hi_rom_context.wmlm', base).href;
 const entryAssets = new Map(['style.css', 'app.mjs'].map((file) => [
   new URL(file, base).href,
-  new URL(`${file}?v=paper`, base).href,
+  new URL(`${file}?v=pink-story`, base).href,
 ]));
 const essential = [
   './', './index.html', './controls.mjs', './language.mjs',
@@ -14,6 +14,7 @@ const essential = [
 essential.push(...entryAssets.values());
 for (const [url, current] of [...entryAssets]) {
   entryAssets.set(`${url}?v=warm-gray`, current);
+  entryAssets.set(`${url}?v=paper`, current);
 }
 
 const isModelAsset = (url) => url.startsWith(vendor) || url === keyboardModel;
